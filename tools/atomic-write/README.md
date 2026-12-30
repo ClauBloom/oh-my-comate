@@ -21,4 +21,4 @@ bash scripts/omc.command build                 # 构建包含原子写的副本
 bash scripts/omc.command verify                # 运行全部回归
 ```
 
-`tools/atomic-write/verify.mjs` 直接调用构建副本中的 `ComateNodeExecutionEnv` 校验 inode 替换、旧文件描述符隔离、权限位与符号链接保留、取消后原文件不变和临时文件清理；并通过真实 `createProjectTools` 验证 `Edit` 与 `Write` 走同一原子替换路径。安装脚本按 SHA-256 校验 `adapters/pi/node-execution-env.js` 的已知版本，拒绝未知版本。
+`tools/atomic-write/verify.mjs` 直接调用构建副本中的 `ComateNodeExecutionEnv` 校验 inode 替换、旧文件描述符隔离、权限位与符号链接保留、取消后原文件不变和临时文件清理；并通过真实 `createProjectTools` 验证 `Edit`、`Write` 与 `ApplyPatch` 走同一原子替换路径。安装脚本按 SHA-256 校验 `adapters/pi/node-execution-env.js` 的已知版本，拒绝未知版本。

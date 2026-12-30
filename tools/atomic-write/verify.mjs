@@ -94,24 +94,32 @@ async function verifyEdit(dir) {
     const {createProjectTools} = await import(pathToFileURL(join(AGENT, 'dist/tools.js')).href);
     const editPath = join(dir, 'edit-target.txt');
     const outputPath = join(dir, 'written.txt');
+    const patchPath = join(dir, 'patched.txt');
     const original = 'alpha\nbeta\ngamma\n';
+    const patchOriginal = 'one\ntwo\n';
     await writeFile(editPath, original);
     await chmod(editPath, 0o640);
+    await writeFile(patchPath, patchOriginal);
+    await chmod(patchPath, 0o600);
     const beforeEdit = await stat(editPath);
+    const beforePatch = await stat(patchPath);
     const project = createProjectTools(dir, {
         workspaceRoots: [dir],
         homeDirectory: dir,
         stateDirectory: false,
         recordCalls: false,
         fileAllowed(path, intent) {
-            return (path === editPath || path === outputPath) && (intent === 'read' || intent === 'write');
+            return (path === editPath || path === outputPath || path === patchPath)
+                && (intent === 'read' || intent === 'write');
         },
     });
     try {
         const readTool = project.tools.find(tool => tool.name === 'read_file' && tool.version === 2);
         const editTool = project.tools.find(tool => tool.name === 'edit_file' && tool.version === 3);
+        const patchTool = project.tools.find(tool => tool.name === 'apply_patch');
         assert.ok(readTool, 'read_file V2 missing');
         assert.ok(editTool, 'edit_file V3 missing');
+        assert.ok(patchTool, 'apply_patch missing');
         const read = await readTool.execute('read-target', {file_path: editPath});
         assert.ok(read.content[0].text.includes('beta'));
         const oldReader = await open(editPath, 'r');
@@ -138,7 +146,29 @@ async function verifyEdit(dir) {
         assert.equal(await readFile(outputPath, 'utf8'), 'written');
         assert.deepEqual(await leftovers(dir), []);
 
-        console.log('PASS Edit and Write publish through atomic rename with stable visible files');
+        const patchRead = await readTool.execute('read-patch-target', {file_path: patchPath});
+        assert.ok(patchRead.content[0].text.includes('two'));
+        const patchReader = await open(patchPath, 'r');
+        const patch = await patchTool.execute('apply-patch', `*** Begin Patch
+*** Update File: ${patchPath}
+@@
+-one
++ONE
+*** End Patch
+`);
+        assert.match(patch.content[0].text, /Patch applied successfully\./);
+        const oldPatchBytes = Buffer.alloc(Buffer.byteLength(patchOriginal));
+        const {bytesRead: patchBytesRead} = await patchReader.read(oldPatchBytes, 0, oldPatchBytes.length, 0);
+        await patchReader.close();
+        assert.equal(patchBytesRead, oldPatchBytes.length);
+        assert.equal(oldPatchBytes.toString(), patchOriginal, 'ApplyPatch changed content in place');
+        assert.equal(await readFile(patchPath, 'utf8'), 'ONE\ntwo\n');
+        const afterPatch = await stat(patchPath);
+        assert.notEqual(afterPatch.ino, beforePatch.ino, 'ApplyPatch did not rename a new inode');
+        assert.equal(afterPatch.mode & 0o777, 0o600);
+        assert.deepEqual(await leftovers(dir), []);
+
+        console.log('PASS Edit, Write and ApplyPatch publish through atomic rename with stable visible files');
     }
     finally {
         await project.dispose();
