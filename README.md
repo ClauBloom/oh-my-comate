@@ -78,6 +78,7 @@ npm run check     # 只校验本机 iDev 的关键文件版本
 npm run build     # 从本机原安装构建副本
 npm run verify    # 运行 Read、Bash、原子写、Skill、AgentEngine 和缓存回归
 npm run verify:events  # 用本机文件系统验证原生监听
+npm run package   # 打包为 dist/oh-my-comate-<version>.zip
 npm start         # 在独立 iDev 窗口中加载本地 Agent
 ```
 
@@ -139,6 +140,24 @@ ln -s "$PWD" "$HOME/.comate/plugins/oh-my-comate"
 ```
 
 不要通过创建 `.comate/plugin.json` 来启用插件——该文件只记录已禁用的插件名单。
+
+## 版本与发布
+
+插件版本同时记录在 `plugin.json` 和 `package.json`，打包产物的文件名也使用该版本：
+
+```bash
+npm run version:check          # 校验两个 manifest 的版本一致
+npm version patch              # 更新 package.json，自动同步 plugin.json，并提交版本和 vX.Y.Z tag
+node scripts/version.mjs set 0.2.0  # 直接设置两个 manifest 的版本
+npm run package                # 生成 dist/oh-my-comate-<version>.zip
+```
+
+`npm version` 会触发 `version` 生命周期脚本，把 `package.json` 的新版本同步到 `plugin.json`；也可以使用 `version:set`。打包脚本会校验版本一致，并打印 ZIP 的 SHA-256。
+
+GitHub Actions：
+
+- **CI**（`.github/workflows/ci.yml`）在 push 和 PR 上校验版本、运行单元测试、检查 `scripts/omc.command` 语法并打包插件，上传 ZIP artifact。
+- **Release**（`.github/workflows/release.yml`）在推送 `vX.Y.Z` tag 时触发，也支持手动指定已有 tag。流程会校验 tag 与 manifest 版本一致、运行测试和打包，并通过 `gh` 创建或更新 GitHub Release，上传 `dist/oh-my-comate-<version>.zip`。
 
 ## 开发
 

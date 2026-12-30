@@ -12,6 +12,10 @@
     "build": "bash scripts/omc.command build",
     "verify": "bash scripts/omc.command verify",
     "verify:events": "bash scripts/omc.command verify-events",
-    "start": "bash scripts/omc.command launch"
+    "start": "bash scripts/omc.command launch",
+    "package": "node scripts/package.mjs",
+    "version:check": "node scripts/version.mjs check",
+    "version:set": "node scripts/version.mjs set",
+    "version": "node scripts/version.mjs sync"
   }
 }

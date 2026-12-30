@@ -28,3 +28,6 @@ venv/
 .local-watch/
 *.rej
 *.orig
+
+# Packaged plugin archives
+dist/
