@@ -20,3 +20,5 @@ ccee1017019715fbf1831fdd61c1ecc3716ea6433ead4acd961c1cb19bee4678  tools/builtin/
 790d470d5ce2fc80a8d5b8996a2ce9eb3261dbf5f564e23e93b8904ab5a3bcc2  policy/tool-declarations.js
 1d1ca9f638e3737fc2f2fe66b7d176dfedb831a90f437984a1e5155a21d5a470  policy/tool-selection.js
 d0d9034ce6d029648ac078cbcf6a6c7f7e472eb0e36ad40a6f1a583487af02ff  ../../../../dist/tools.js
+7bb8f28c7191779b1db1dbddacecac717d52c3f0fc58a1fb8ca19993a6ba00fa  adapters/pi/atomic-write.js
+62d029ff79ea772e75f6eaccd7336c60b76d1d2b17dc2349a0f35104599d3500  adapters/pi/node-execution-env.js

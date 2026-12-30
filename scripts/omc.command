@@ -10,6 +10,7 @@ home="${OMC_HOME:-$repo/.local/omc}"
 sdk="node_modules/@comate/agent-sdk/dist"
 read_build="$repo/tools/read/build.sh"
 bash_tools="$repo/tools/bash"
+atomic_tools="$repo/tools/atomic-write"
 skill="$repo/skill-invocation"
 action="${1:-launch}"
 
@@ -20,11 +21,11 @@ esac
 export COMATE_AGENT_HOME="$base"
 /bin/bash "$read_build" --check
 (cd "$base/$sdk" && /usr/bin/shasum -a 256 --quiet -c "$repo/scripts/original.sha256") || {
-    echo 'Skill 与 Bash 源文件与已验证的 Comate 版本不同，已停止构建。' >&2
+    echo 'Read、Skill、Bash 与原子写源文件与已验证的 Comate 版本不同，已停止构建。' >&2
     exit 1
 }
 if [[ "$action" == check ]]; then
-    echo 'PASS Read, Bash and Skill source checks'
+    echo 'PASS Read, Bash, atomic write and Skill source checks'
     exit 0
 fi
 # Resolve existing parents first, so an OMC_HOME symlink cannot create files in the source.
@@ -62,6 +63,7 @@ if [[ ! -e "$home/agent" ]]; then
     READ48_HOME="$stage" /bin/bash "$read_build"
     node "$skill/install.mjs" "$stage/agent/$sdk"
     node "$bash_tools/install.mjs" "$stage/agent"
+    node "$atomic_tools/install.mjs" "$stage/agent"
     verify_omc_runtime "$stage/agent"
     mv -n "$stage/agent" "$home/agent"
     rmdir "$stage"
@@ -78,10 +80,11 @@ case "$action" in
         READ48_HOME="$home" READ48_SDK="$target" node "$repo/tools/read/verify.mjs"
         READ48_HOME="$home" READ48_SDK="$target" node "$repo/tools/read/engine.mjs"
         READ48_HOME="$home" READ48_SDK="$target" node "$repo/tools/bash/verify.mjs"
+        READ48_HOME="$home" READ48_SDK="$target" node "$repo/tools/atomic-write/verify.mjs"
         node "$skill/engine.mjs" "$target" >/dev/null
         node "$skill/verify-watch.mjs" "$target"
         node "$skill/verify-cache.mjs" "$base/$sdk" "$target"
-        echo 'PASS Read pagination, Bash controls and Skill invocation'
+        echo 'PASS Read pagination, Bash controls, atomic write and Skill invocation'
         ;;
     verify-events)
         node "$skill/verify-events.mjs" "$target"
