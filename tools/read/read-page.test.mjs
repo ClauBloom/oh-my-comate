@@ -1,35 +1,10 @@
-/** @file Exercise the exact staged page renderer with only its host byte limit supplied locally. */
+/** @file Exercise the exact staged page renderer in isolation. */
 import assert from 'node:assert/strict';
-import {copyFile, mkdtemp, rm, writeFile} from 'node:fs/promises';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
 import test from 'node:test';
-import {pathToFileURL} from 'node:url';
+import {renderReadPage as render} from './read-page.js';
 
 /** @const {number} The limit includes the envelope, numbered text and metadata. */
-const MAX_BYTES = 48 * 1024;
-
-/**
- * Supply the SDK's single constant as a test fixture. No SDK installation is required.
- * @return {Promise<Function>} Unmodified renderer used in the local build.
- */
-async function loadRenderer() {
-    const dir = await mkdtemp(join(tmpdir(), 'read-page-'));
-    try {
-        const path = join(dir, 'read-page.js');
-        await copyFile(new URL('./read-page.js', import.meta.url), path);
-        await writeFile(join(dir, 'package.json'), '{"type":"module"}\n');
-        await writeFile(join(dir, 'file-text.js'), 'export const COMATE_READ_FILE_LARGE_CONTENT_BYTES = 49152;\n');
-        const {renderReadPage} = await import(pathToFileURL(path));
-        return renderReadPage;
-    }
-    finally {
-        await rm(dir, {recursive: true, force: true});
-    }
-}
-
-/** @const {Function} The same ESM implementation used by the patched Read handler. */
-const render = await loadRenderer();
+const MAX_BYTES = 64 * 1024;
 
 /**
  * Verify what the model receives, including the serialized continuation position.
@@ -44,10 +19,23 @@ function read(input, cursor = {}) {
     const envelope = /^<file>\n([\s\S]*)\n<\/file>\n<metadata>(.+)<\/metadata>$/u.exec(output);
     assert.ok(envelope);
     assert.deepEqual(JSON.parse(envelope[2]), metadata);
+    if (metadata.status === 'partial') {
+        const numbered = /^ *(\d+)→/u.exec(envelope[1].split('\n').at(-1));
+        assert.ok(numbered);
+        assert.equal(metadata.endLine, Number(numbered[1]));
+        assert.ok(metadata.progress.includes('已读至第 ' + numbered[1] + ' 行'));
+        assert.equal(metadata.eof, false);
+        if (metadata.next.column) {
+            assert.ok(metadata.progress.includes('第 ' + metadata.endColumn + ' 列'));
+        }
+        else {
+            assert.doesNotMatch(metadata.progress, /第 \d+ 列/);
+        }
+    }
     return {body: envelope[1], metadata, bytes};
 }
 
-test('the complete 48 KiB message fits exactly and one extra byte needs another page', () => {
+test('the complete 64 KiB message fits exactly and one extra byte needs another page', () => {
     const overhead = read('x').bytes - 1;
     for (const delta of [-1, 0, 1]) {
         const input = 'x'.repeat(MAX_BYTES - overhead + delta);
@@ -63,6 +51,25 @@ test('the complete 48 KiB message fits exactly and one extra byte needs another 
         assert.equal(last.metadata.next, null);
         assert.equal(first.body.split('→')[1] + last.body.split('→')[1], input);
     }
+});
+
+test('a whole file starting without a range reports the last delivered line and resumes once', () => {
+    const rows = Array.from({length: 1000}, (_, i) => ('L' + (i + 1) + ' ').padEnd(90, 'x'));
+    const input = rows.join('\n');
+    const first = read(input);
+    const delivered = first.body.split('\n').length;
+    assert.equal(first.metadata.status, 'partial');
+    assert.equal(first.metadata.startLine, 1);
+    assert.equal(first.metadata.endLine, delivered);
+    assert.deepEqual(first.metadata.next, {offset: delivered + 1});
+    const last = read(input, first.metadata.next);
+    assert.equal(last.metadata.startLine, delivered + 1);
+    assert.equal(last.metadata.endLine, rows.length);
+    assert.equal(last.metadata.status, 'complete');
+    assert.equal(last.metadata.next, null);
+    assert.equal(last.metadata.eof, true);
+    const numbered = rows.map((line, i) => String(i + 1).padStart(6, ' ') + '→' + line);
+    assert.equal(first.body + '\n' + last.body, numbered.join('\n'));
 });
 
 test('a long Unicode line resumes at the next scalar and stops at the requested line', () => {

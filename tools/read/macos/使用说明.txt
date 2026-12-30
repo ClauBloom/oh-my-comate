@@ -1,0 +1,55 @@
+Comate Read64    |    macOS 离线安装包    |    1.0.0
+
+适用范围
+  已验证 Apple 芯片 Mac 上的 iDev 4.6.2、内置 Comate 4.13.4、Agent 0.2.1、
+  SDK 0.1.0 的 V12 路径。安装程序会检查应用版本和关键文件指纹。
+  只包含 Read 相关补丁和工具。运行副本从你自己安装的 iDev 生成。
+  无需管理员权限、单独安装 Node.js 或下载 npm 依赖。使用 macOS 自带的
+  Bash、patch、shasum 和 iDev 自带的 Node.js。此包为第三方脚本，未签名或公证。
+
+安装
+  1. 先安装支持的 iDev。完整解压 ZIP，保留 payload 目录。
+  2. 核实来源后双击「安装.command」。程序会离线验证权限、分页及续读。
+     macOS 可能提示来源未经验证。若设备策略禁止，请联系设备管理员。
+     如需手动运行，在终端输入 /bin/bash 和一个空格，拖入「安装.command」并回车。
+  3. 安装成功后，从以下目录双击「启动 iDev Read64.command」。
+     ~/Applications/Comate Read64/
+     可在 Finder 中按 ⌘⇧G，粘贴该路径。以后请一直使用这个入口。
+     iDev 会启用独立的编辑器配置和守护进程，首次可能需要登录。
+     普通 iDev 图标、原有窗口和其他插件不会自动切换。Comate 的用户级数据可能共享。
+
+验证
+  在安装目录双击「验证安装.command」即可离线检查。重复安装会复核当前副本。
+  要在真实会话确认，请用分页版打开解压出的「示例」文件夹，新建对话后发送下面一段话。
+
+  请只用 Read 读取当前工作区的 Read64-sample.txt。第一次只传 file_path，
+  禁止使用 Bash。请抄出首次工具结果 metadata 中的 status、endLine 和 next，
+  再原样使用 next 续读，报告第二次的 startLine、endLine 和 eof。不要输出文件正文。
+
+  预期第一次为 partial，endLine 为 653，next 为 {"offset":654}。
+  第二次从 654 读到 1000，eof 为 true。请核对工具记录中的实际返回。
+  此测试只适用于包内未被修改的样例。若看到默认 2000 行说明，请检查启动入口。
+
+分页规则
+  每次最多回传 64 KiB（65,536 字节），包含 UTF-8 文本、行号、标签和元数据。
+  按需续读时保留文件路径和 next 内的所有字段。单行过长时还会返回列号。
+  原有文件授权、快照机制和 5 MiB 输入上限仍然生效。工具内部仍读取整个源文件。
+  多工具合并时依然受会话上下文总预算限制。Bash 读文件不会触发 Read 分页。
+  此包不改变模型选择工具的策略，也不包含 Skill 推荐。
+
+回到原版与卸载
+  退出分页版，从原 iDev 图标打开即可用原版。
+  卸载前请保存工作、退出分页版，双击安装目录内「卸载.command」。
+  输入 REMOVE 并回车，将整个 Comate Read64 安装目录移至废纸篓。
+  如无法访问废纸篓，可在 Finder 手动执行此操作。勿将项目放在安装目录。
+  卸载保留单独的配置 ~/Library/Application Support/iDev-Comate-Read64/
+  也保留原版 iDev、项目和 ~/.comate。若确认不再需要分页版配置，可单独移走该配置目录。
+
+其他位置与升级
+  默认查找 /Applications/iDev.app 和 ~/Applications/iDev.app。
+  iDev 位于其他位置时，在解压目录的终端运行以下命令，将示例路径换成真实路径。
+  IDEV_APP="/Volumes/Apps/iDev.app" /bin/bash "./安装.command"
+  只检查兼容性时可用 /bin/bash "./安装.command" --check
+  副本依赖原 iDev 的组件。不要移动原应用或安装目录。
+  更新后若校验失败，请暂用原版并获取适配新版的补丁。请勿跳过校验。
+  对外分享时请发送原 ZIP。不要转发安装后的目录、个人配置或会话。

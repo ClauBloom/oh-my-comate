@@ -1,4 +1,6 @@
 04bffc5eaf86c1339c1d2baa76bf60fb9c9b647a0f3f6d3820179d40920ac643  tools/builtin/files/read-file.js
+4a57953ced23cffa4607eb6ae81c69acc6f77853a1da91cb94f3c9ca3452940e  tools/builtin/files/read-page.js
+cfbd8e296796c34ed99b92fa7e2e04a27bcde5702ad3c8d40010ebd763a1bf9a  tools/builtin/catalog/generated/loop-v2-definitions.js
 e56bf3597ac13d30d9d40fc44e5cccd0e5c4e66c434c4e2560e0e326d314939a  tools/builtin/files/read-page.js
 f62fc6f9a498e911b399030b8ab2d9b5700d2183ec32bfa04b195d9520d65001  tools/builtin/catalog/generated/loop-v2-definitions.js
 fd8a222c3b43b1c521f411fb30cafb7d95b48e74b4cf3bd49d46514239a0fc18  tools/host/node/skill-registry.js

@@ -1,5 +1,7 @@
 /** @file Render one bounded page for the existing Comate Read handler. */
-import {COMATE_READ_FILE_LARGE_CONTENT_BYTES as MAX_BYTES} from './file-text.js';
+
+/** @const {number} Budget for one text result, independent of the SDK preview threshold. */
+const MAX_BYTES = 64 * 1024;
 
 /** @const {TextEncoder} Copies whole Unicode scalars into the remaining UTF-8 budget. */
 const ENCODER = new TextEncoder();
@@ -33,8 +35,16 @@ function columnIndex(line, column) {
  * @return {Object} Text and structured result details.
  */
 function page(body, metadata) {
-    const output = '<file>\n' + body + '\n</file>\n<metadata>' + JSON.stringify(metadata) + '</metadata>';
-    return {output, metadata};
+    // Include the progress text in both the size calculation and the actual tool result.
+    const details = {...metadata};
+    if (details.status === 'partial') {
+        details.progress = '已读至第 ' + details.endLine + ' 行';
+        if (details.endColumn !== undefined) {
+            details.progress += '第 ' + details.endColumn + ' 列（该行未读完）';
+        }
+    }
+    const output = '<file>\n' + body + '\n</file>\n<metadata>' + JSON.stringify(details) + '</metadata>';
+    return {output, metadata: details};
 }
 
 /**

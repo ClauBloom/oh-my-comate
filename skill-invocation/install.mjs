@@ -1,4 +1,4 @@
-/** @file Install only on a fresh, private copy of the verified 48 KiB Agent. */
+/** @file Install only on a fresh, private copy of the verified 64 KiB Agent. */
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {lstatSync, readFileSync, realpathSync, writeFileSync} from 'node:fs';
@@ -54,7 +54,7 @@ const REGISTRY = 'tools/host/node/skill-registry.js';
 
 let provider = source(PROVIDER, '9aac1b9afa16938c94fb49eb6d4f0a36c54e80a3027469052ad31621cb0fe019');
 let invocation = source(TOOL, '4a644012580556a6b29ac36c69957ea35b3b84d4e2bac27a19135bbad256c8f7');
-let schema = source(SCHEMA, '4995b144fb90039b756092f6fc2238aa26cf84bc1610e410f0971f7d11b57e9f');
+let schema = source(SCHEMA, '5bd3be4de531d4b42c7bcb46cd01dd7cca3cae8437a3dca6ff0999cf911bdb45');
 provider = "import {createSkillRanker, userQuery} from '../../tools/skills/recommend.mjs';\n" + provider;
 provider = patch(provider, 'function createView(options) {',
     'function createView(options) {\n    const rank = createSkillRanker();');

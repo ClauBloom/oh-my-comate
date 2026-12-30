@@ -7,9 +7,10 @@ const TARGET = process.argv[2];
 /** @const {string} Read instructions shared by both names. */
 const DESCRIPTION = [
     'Read an approved local file by path. Text output is numbered from 1.',
-    'Each text page is at most 48 KiB of UTF-8, including line numbers and metadata.',
+    'Each text page is at most 64 KiB of UTF-8, including line numbers and metadata.',
     'Omit offset and limit to start at line 1. Use them to request a specific range.',
-    'Check the final <metadata> JSON. startLine and endLine describe the delivered text.',
+    'In <metadata>, endLine is the last line actually delivered, inclusive. A partial page also reports progress.',
+    'If endColumn is present, endLine is incomplete. The next unread character is at next.column on that line.',
     'For status partial, if you need the rest, call this same tool on the same path with the exact next fields.',
     'Do not repeat the previous request. A long line may continue on the same line at next.column.',
     'For status complete or eof, next is null. The requested range is finished. eof means end of file.',
