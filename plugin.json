@@ -1,11 +1,14 @@
 {
   "name": "oh-my-comate",
   "version": "1.0.0",
-  "description": "Personal Comate plugin.",
+  "description": "Local Read64, EditSafe and BashEnhanced tools with snapshot checks and background task control.",
   "author": {
     "name": "ClauBloom",
     "email": "clau@claubloom.com"
   },
   "repository": "https://github.com/ClauBloom/oh-my-comate.git",
-  "keywords": ["comate", "plugin"]
+  "keywords": [
+    "comate",
+    "plugin"
+  ]
 }

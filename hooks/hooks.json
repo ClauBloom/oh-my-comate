@@ -1,0 +1,34 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Read|read_file|Edit|edit_file|StrReplace|NotebookEdit|Bash|run_command|TaskOutput|KillShell)$",
+        "hooks": [
+          {
+            "id": "omc-deny-native",
+            "type": "command",
+            "command": "node ./hooks/gate.mjs deny",
+            "role": "gate",
+            "outputMode": "json",
+            "onFailure": "block",
+            "timeoutMs": 5000
+          }
+        ]
+      },
+      {
+        "matcher": "^mcp__omc__(Read64|EditSafe|BashEnhanced)$",
+        "hooks": [
+          {
+            "id": "omc-confirm-tool",
+            "type": "command",
+            "command": "node ./hooks/gate.mjs ask",
+            "role": "gate",
+            "outputMode": "json",
+            "onFailure": "block",
+            "timeoutMs": 5000
+          }
+        ]
+      }
+    ]
+  }
+}

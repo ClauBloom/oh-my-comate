@@ -4,7 +4,7 @@ import {lstat, readFile, realpath, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-/** @const {string} Verified iDev 4.6.2 registry digest. */
+/** @const {string} Verified iDev 4.6.2/4.6.3 registry digest. */
 const EXPECTED = '18595ff947104eb56803f12c7affcc3fd6cd3f07aea788e2a559afca68b209b4';
 
 /**

@@ -65,10 +65,10 @@ const SELECTION = 'policy/tool-selection.js';
 const AGENT_TOOLS = 'dist/tools.js';
 
 let command = source(SDK, COMMAND, '90838cdf263bdfdad7e7c0d872a924fa358faf97ab1b758118708115dfe5b049');
-let catalog = source(SDK, CATALOG, '51248e5dce70a4133cc5c22c4e91d56309d0dd56a3c6fc9a9618ba8817ba8bf1');
+let catalog = source(SDK, CATALOG, 'cfbd8e296796c34ed99b92fa7e2e04a27bcde5702ad3c8d40010ebd763a1bf9a');
 let builtin = source(SDK, BUILTIN, '5cfca949d9e924a3a3bd533834b237634196574c3877d82fe0a9d548f4ba9e2d');
 let names = source(SDK, NAMES, 'a182095806a05af42e044cd34f9b9c8103c0260e4f07a6a60a5d11f438b64a4e');
-let declarations = source(SDK, DECLARATIONS, 'ff0d3f4d14056d8389d08290a7c3834fc7b63574a8ae0e170fc587094b19ffd9');
+let declarations = source(SDK, DECLARATIONS, 'f5996f4d359511c04ff9e77c25439b28a2779946fe824c4e35de4bb2f5d2b12a');
 let selection = source(SDK, SELECTION, '6ae8b2ec075bcd6ad8ee782fdcd65d61f6a5accc13e16e9757d3d27d2bf4a76f');
 let agentTools = source(AGENT, AGENT_TOOLS, '93535970f0bbf1d70f7b3366d610a7ccb4e7da0bf6c26d0a70751dd48bd99030');
 

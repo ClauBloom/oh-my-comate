@@ -1,0 +1,12 @@
+---
+description: Use oh-my-comate for workspace reads, edits and shell commands.
+alwaysApply: true
+---
+
+Use the plugin tools directly. Native Read, Edit and Bash are blocked.
+
+- Read existing UTF-8 files with `mcp__omc__Read64`. Keep its `snapshot` and pass it along with the entire `metadata.next` to continue a page.
+- Use `mcp__omc__EditSafe` with `file_path`, `snapshot`, `old_string` and `new_string`. Do not copy line numbers. On conflict, read again and reconsider the edit.
+- Use `mcp__omc__BashEnhanced` only for approved shell operations. Show the actual command and working directory. Never use shell commands to bypass a denied file operation.
+- Use `mcp__omc__WaitTask` and `mcp__omc__StopTask` with the `task_id` returned by BashEnhanced. These jobs are local to this plugin connection.
+- If the plugin is unavailable or permission is denied, report that to the user. Do not bypass the block with another tool.

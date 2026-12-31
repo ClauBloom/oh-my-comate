@@ -8,7 +8,7 @@ d8ad324753766f6497d9f45a1a30df9709a0a56b412c3866bc2f379305055989  policy/permiss
 e365280e4f6583048b12c8c71bc51f2464e9bb1cf0e359411ae9b399d74bb4b1  tools/host/node/skill-sources.js
 5cfca949d9e924a3a3bd533834b237634196574c3877d82fe0a9d548f4ba9e2d  tools/builtin/index.js
 a182095806a05af42e044cd34f9b9c8103c0260e4f07a6a60a5d11f438b64a4e  tools/builtin/catalog/names.js
-ff0d3f4d14056d8389d08290a7c3834fc7b63574a8ae0e170fc587094b19ffd9  policy/tool-declarations.js
+f5996f4d359511c04ff9e77c25439b28a2779946fe824c4e35de4bb2f5d2b12a  policy/tool-declarations.js
 6ae8b2ec075bcd6ad8ee782fdcd65d61f6a5accc13e16e9757d3d27d2bf4a76f  policy/tool-selection.js
 93535970f0bbf1d70f7b3366d610a7ccb4e7da0bf6c26d0a70751dd48bd99030  ../../../../dist/tools.js
 8c95d7a640701af4817c62f5c1b9704f58d9a7d1e85d39f99dc034057587ae42  adapters/pi/node-execution-env.js

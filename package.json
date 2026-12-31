@@ -1,16 +1,18 @@
 {
   "name": "oh-my-comate",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22.19.0"
   },
   "scripts": {
-    "test": "node --test tools/read/*.test.mjs tools/bash/*.test.mjs skill-invocation/*.test.mjs",
+    "test": "node --test tools/*.test.mjs tools/read/*.test.mjs tools/bash/*.test.mjs skill-invocation/*.test.mjs",
     "check": "bash scripts/omc.command check",
     "build": "bash scripts/omc.command build",
     "verify": "bash scripts/omc.command verify",
+    "verify:plugin": "node scripts/verify-plugin.mjs",
+    "plugin:install": "node scripts/install-plugin.mjs",
     "verify:events": "bash scripts/omc.command verify-events",
     "start": "bash scripts/omc.command launch",
     "package": "node scripts/package.mjs",

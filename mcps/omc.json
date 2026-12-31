@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "omc": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${COMATE_PLUGIN_ROOT}/tools/server.mjs", "$COMATE.ENV.WORKSPACE"],
+      "exposure": "direct",
+      "timeout": 630
+    }
+  }
+}

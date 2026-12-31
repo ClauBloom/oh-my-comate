@@ -6,11 +6,12 @@ import {cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSy
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {runtimeFiles} from './install-plugin.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PLUGIN_NAME = 'oh-my-comate';
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
-const EXCLUDED_PREFIXES = ['.github/', 'dist/'];
+const EXCLUDED_PREFIXES = ['.github/', '.comate/', 'dist/'];
 
 /**
  * Parse command line options.
@@ -87,7 +88,7 @@ function main() {
         ? resolve(process.cwd(), options.output)
         : join(ROOT, 'dist', `${PLUGIN_NAME}-${version}.zip`);
     const files = listFiles();
-    for (const required of ['plugin.json', 'package.json', 'README.md']) {
+    for (const required of [...runtimeFiles, 'README.md', 'scripts/install-plugin.mjs']) {
         if (!files.includes(required)) {
             throw new Error(`Required file missing from package: ${required}`);
         }

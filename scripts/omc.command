@@ -91,10 +91,23 @@ case "$action" in
         ;;
     launch)
         profile="$HOME/Library/Application Support/iDev-OhMyComate"
+        # `open -n` is handed off to the running instance on current macOS and silently
+        # keeps the original Agent, so go through the CLI shipped inside the app.
+        idev_cli="$app/Contents/Resources/app/bin/idev"
+        launch_env=(
+            "IDEV_COMATE_AGENT_PATH=$cli"
+            "IDEV_AGENT_DAEMON_HOME=$profile/daemon"
+            IDEV_AGENT_DAEMON_INSTANCE=
+            IDEV_AGENT_DAEMON_DB=
+            IDEV_AGENT_DAEMON_URL=
+        )
+        if [[ -x "$idev_cli" ]]; then
+            exec /usr/bin/env "${launch_env[@]}" "$idev_cli" \
+                --user-data-dir "$profile/profile" --new-window
+        fi
         exec /usr/bin/open -n -a "$app" \
-            --env "IDEV_COMATE_AGENT_PATH=$cli" \
-            --env "IDEV_AGENT_DAEMON_HOME=$profile/daemon" \
-            --env 'IDEV_AGENT_DAEMON_INSTANCE=' --env 'IDEV_AGENT_DAEMON_DB=' --env 'IDEV_AGENT_DAEMON_URL=' \
+            --env "${launch_env[0]}" --env "${launch_env[1]}" \
+            --env "${launch_env[2]}" --env "${launch_env[3]}" --env "${launch_env[4]}" \
             --args --user-data-dir "$profile/profile" --new-window
         ;;
 esac

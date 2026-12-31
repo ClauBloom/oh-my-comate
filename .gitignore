@@ -3,10 +3,13 @@
 Thumbs.db
 
 # Comate local config / state (not committed)
+.comate/rtk/
+.comate/plugins/.omc-install-*/
 .comate/plugin-local.json
 .comate/*.local.md
 .comate/*.local.json
 .comate/*-settings.json
+.comate/plugins/oh-my-comate/
 
 # Local secrets / environment
 .env

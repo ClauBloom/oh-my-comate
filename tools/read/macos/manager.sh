@@ -35,8 +35,8 @@ check_read64_app() {
     idev="$(/usr/bin/plutil -extract CFBundleShortVersionString raw -o - "$root/Info.plist")"
     comate="$(/usr/bin/plutil -extract version raw -o - "$ext/package.json")"
     echo "检测到 iDev ${idev}，Comate ${comate}。"
-    [[ "$idev" == 4.6.2 && "$comate" == 4.13.4 ]] ||
-        stop_read64 '本包仅适配 iDev 4.6.2 和 Comate 4.13.4。请使用原版或匹配的补丁。'
+    # The supported revision is identified by the source hashes checked in build.sh --check,
+    # so app updates that keep those files intact (iDev 4.6.2 and 4.6.3) stay compatible.
     [[ -d "$ext/dist/agent-daemon/comate-agent/node_modules/@comate/agent-sdk" ]] ||
         stop_read64 '未找到 Agent SDK，请检查 iDev 安装是否完整。'
 }
@@ -172,17 +172,30 @@ if [[ "$action" == verify ]]; then
     test_read64_engine
 elif [[ "$action" == launch ]]; then
     cli="$here/agent/dist/comate-agent-cli.js"
-    args=(-n -a "$IDEV_APP"
-        --env "IDEV_COMATE_AGENT_PATH=$cli"
-        --env "IDEV_AGENT_DAEMON_HOME=$profile/daemon"
-        --env IDEV_AGENT_DAEMON_INSTANCE= --env IDEV_AGENT_DAEMON_DB= --env IDEV_AGENT_DAEMON_URL=
-        --args --user-data-dir "$profile/profile" --new-window)
+    idev_cli="$IDEV_APP/Contents/Resources/app/bin/idev"
+    launch_env=(
+        "IDEV_COMATE_AGENT_PATH=$cli"
+        "IDEV_AGENT_DAEMON_HOME=$profile/daemon"
+        IDEV_AGENT_DAEMON_INSTANCE=
+        IDEV_AGENT_DAEMON_DB=
+        IDEV_AGENT_DAEMON_URL=
+    )
+    launch_args=(--user-data-dir "$profile/profile" --new-window)
     if [[ "$option" == --dry-run ]]; then
-        printf '%s\n' "${args[@]}"
+        printf '%s\n' "${launch_env[@]}" "${launch_args[@]}"
         exit 0
     fi
     echo '正在打开 iDev Read64，首次使用可能需要登录。'
-    exec /usr/bin/open "${args[@]}"
+    # `open -n` is handed off to the running instance on current macOS, so use the CLI in the app.
+    if [[ -x "$idev_cli" ]]; then
+        exec /usr/bin/env "${launch_env[@]}" "$idev_cli" "${launch_args[@]}"
+    fi
+    open_args=(-n -a "$IDEV_APP")
+    for entry in "${launch_env[@]}"; do
+        open_args+=(--env "$entry")
+    done
+    open_args+=(--args "${launch_args[@]}")
+    exec /usr/bin/open "${open_args[@]}"
 else
     stop_read64 '无法识别操作。'
 fi

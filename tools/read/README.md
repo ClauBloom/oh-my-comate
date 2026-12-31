@@ -17,7 +17,7 @@ bash tools/read/macos/test-package.sh .local/releases/Comate-Read64-macOS-1.0.0.
 
 对外分享时只发送生成的 ZIP 和对应的 `.sha256` 文件。仓库中的[已打包版本](releases/)可直接下载。压缩包采用文件白名单，包含安装器、补丁、离线验证和一份合成样例。测试会临时设置 HOME，执行安装、重复安装、验证、启动参数检查和卸载，不会打开 iDev。
 
-接收方完整解压后双击「安装.command」，从 `~/Applications/Comate Read64/启动 iDev Read64.command` 启动。安装器只接受已适配的 iDev 4.6.2 和 Comate 4.13.4。原有图标仍打开原版。详细操作见[随包说明](macos/使用说明.txt)。
+接收方完整解压后双击「安装.command」，从 `~/Applications/Comate Read64/启动 iDev Read64.command` 启动。安装器只接受关键源文件指纹匹配的 iDev（已验证 4.6.2、4.6.3 和 Comate 4.13.4）。原有图标仍打开原版。详细操作见[随包说明](macos/使用说明.txt)。
 
 ## 独立测试
 
@@ -29,7 +29,7 @@ node --test tools/read/*.test.mjs
 
 ## 本地构建和离线验证
 
-已验证 macOS 上的 Comate 4.13.4。需要 Node.js 22.19 或更高版本、Bash、`patch` 和 `shasum`。构建只修改新副本，沿用本地安装的依赖。安装文件校验不符或输出目录已有 `agent` 时会停止。
+已验证 macOS 上的 Comate 4.13.4（iDev 4.6.2、4.6.3）。需要 Node.js 22.19 或更高版本、Bash、`patch` 和 `shasum`。构建只修改新副本，沿用本地安装的依赖。安装文件校验不符或输出目录已有 `agent` 时会停止。
 
 ```sh
 bash tools/read/build.sh --check

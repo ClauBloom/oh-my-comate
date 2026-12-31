@@ -33,14 +33,18 @@ export READ48_SDK="$temp/bogus" READ48_HOME="$temp/bogus" COMATE_AGENT_HOME="$te
 ./安装.command --check
 [[ ! -e "$target" ]]
 fake="$root/old/iDev.app/Contents"
-mkdir -p "$fake/MacOS" "$fake/Resources/app/extensions/baiducomate.comate"
+ext="$fake/Resources/app/extensions/baiducomate.comate"
+sdk="$ext/dist/agent-daemon/comate-agent/node_modules/@comate/agent-sdk/dist"
+mkdir -p "$fake/MacOS" "$sdk/tools/builtin/files" "$sdk/tools/builtin/catalog/generated"
 ln -s /usr/bin/false "$fake/MacOS/Electron"
-echo '{"CFBundleShortVersionString":"4.6.2"}' > "$fake/Info.plist"
-echo '{"version":"4.13.5"}' > "$fake/Resources/app/extensions/baiducomate.comate/package.json"
+echo '{"CFBundleShortVersionString":"4.6.3"}' > "$fake/Info.plist"
+echo '{"version":"4.13.4"}' > "$ext/package.json"
+echo 'tampered' > "$sdk/tools/builtin/files/read-file.js"
+echo 'tampered' > "$sdk/tools/builtin/catalog/generated/loop-v2-definitions.js"
 if IDEV_APP="$root/old/iDev.app" ./安装.command --check > "$root/unsupported.log" 2>&1; then
     exit 1
 fi
-grep -q '4.13.5' "$root/unsupported.log"
+grep -q '校验失败' "$root/unsupported.log"
 [[ ! -e "$target" ]]
 cp payload/read-file.patch "$root/saved.patch"
 echo 'damaged' >> payload/read-file.patch
@@ -50,7 +54,7 @@ fi
 grep -q '补丁包不完整' "$root/broken.log"
 [[ ! -e "$target" ]]
 mv "$root/saved.patch" payload/read-file.patch
-echo 'PASS 版本不符、损坏的补丁均被拒绝'
+echo 'PASS 源文件指纹不符、损坏的补丁均被拒绝'
 # No TTY for the installer, which would otherwise reveal the installed folder.
 ./安装.command | cat
 [[ -x "$launcher" && -e "$cli" && ! -e "$temp/bogus" ]]

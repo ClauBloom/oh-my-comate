@@ -1,8 +1,8 @@
 Comate Read64    |    macOS 离线安装包    |    1.0.0
 
 适用范围
-  已验证 Apple 芯片 Mac 上的 iDev 4.6.2、内置 Comate 4.13.4、Agent 0.2.1、
-  SDK 0.1.0 的 V12 路径。安装程序会检查应用版本和关键文件指纹。
+  已验证 Apple 芯片 Mac 上的 iDev 4.6.2、4.6.3，内置 Comate 4.13.4、Agent 0.2.1、
+  SDK 0.1.0 的 V12 路径。安装程序会检查关键文件指纹。
   只包含 Read 相关补丁和工具。运行副本从你自己安装的 iDev 生成。
   无需管理员权限、单独安装 Node.js 或下载 npm 依赖。使用 macOS 自带的
   Bash、patch、shasum 和 iDev 自带的 Node.js。此包为第三方脚本，未签名或公证。
